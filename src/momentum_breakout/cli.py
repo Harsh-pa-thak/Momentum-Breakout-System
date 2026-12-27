@@ -198,3 +198,30 @@ def validate_data(
     typer.echo(
         f"Verified {len(tables)} symbol snapshots and {len(combined)} canonical bars offline."
     )
+
+
+@app.command("verify-run")
+def verify_saved_run(
+    run: Annotated[
+        Path | None, typer.Option(help="Saved prototype directory; defaults to latest.")
+    ] = None,
+    output: Path = Path("artifacts/verification/latest.json"),
+) -> None:
+    """Independently reconcile saved data, detection, features, labels, and predictions."""
+    from momentum_breakout.dashboard.artifacts import available_runs, load_saved_run
+    from momentum_breakout.dashboard.verification import verify_run, write_verification
+
+    root = Path.cwd()
+    try:
+        candidates = available_runs(root)
+        if run is None and not candidates:
+            raise ValueError("No supported saved model run. Run prototype first.")
+        report = verify_run(load_saved_run(root, run or candidates[0]))
+        write_verification(report, output)
+    except (OSError, ValueError, KeyError) as error:
+        raise typer.BadParameter(str(error)) from error
+    for check in report["checks"]:
+        typer.echo(f"{check['status'].upper()}: {check['check']} — {check['detail']}")
+    typer.echo(f"Verification report: {output}")
+    if report["status"] != "passed":
+        raise typer.Exit(code=1)

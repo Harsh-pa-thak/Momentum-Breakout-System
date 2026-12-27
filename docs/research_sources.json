@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency",
+    "authors": "Jegadeesh and Titman",
+    "year": 1993,
+    "type": "Peer-reviewed research",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1540-6261.1993.tb04702.x",
+    "access": "Publisher abstract and bibliographic record",
+    "finding": "Documents cross-sectional momentum strategies with holding horizons of three to twelve months.",
+    "application": "Motivates studying past returns. It does not validate a daily breakout or a ten-session target."
+  },
+  {
+    "title": "Simple Technical Trading Rules and the Stochastic Properties of Stock Returns",
+    "authors": "Brock, Lakonishok, and LeBaron",
+    "year": 1992,
+    "type": "Peer-reviewed research",
+    "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1540-6261.1992.tb04681.x",
+    "access": "Publisher abstract; paper section on trading-range breaks",
+    "finding": "Studies moving averages and trading-range breaks. Its range-break windows include 50, 150, and 200 days on a historical index.",
+    "application": "A precedent for range-break research, not evidence that our twenty-session stock rule is optimal."
+  },
+  {
+    "title": "Price Momentum and Trading Volume",
+    "authors": "Lee and Swaminathan",
+    "year": 2000,
+    "type": "Peer-reviewed research",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/0022-1082.00280",
+    "access": "Publisher abstract and bibliographic record",
+    "finding": "Finds that past turnover relates to the magnitude, persistence, and reversal of price momentum.",
+    "application": "Motivates volume features. Past turnover is not our one-day relative-volume measure; higher volume is not universally better."
+  },
+  {
+    "title": "The 52-Week High and Momentum Investing",
+    "authors": "George and Hwang",
+    "year": 2004,
+    "type": "Peer-reviewed research",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1540-6261.2004.00695.x",
+    "access": "Publisher abstract and journal issue record",
+    "finding": "Studies nearness to the 52-week high and its relation to momentum returns.",
+    "application": "Supports investigating price relative to prior highs. Nearness to a 52-week high differs from crossing a prior twenty-session high."
+  },
+  {
+    "title": "Maximizing Momentum with Double-Sorting",
+    "authors": "Scott and Geels",
+    "year": 2025,
+    "type": "Working paper; not treated as peer-reviewed evidence",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5418174",
+    "access": "Indexed author-posted abstract; full paper inaccessible in this review",
+    "finding": "Reports differences between six- and twelve-month momentum, price-to-high effects, and long-only versus long-short results.",
+    "application": "Do not transfer factor-portfolio results directly to this long-only detector. No precise 20 / 1.5 / 10 parameter validation."
+  },
+  {
+    "title": "Momentum at Long Holding Periods",
+    "authors": "Calluzzo, Moneta, and Topaloglu",
+    "year": 2026,
+    "type": "Working paper; revision dated April 8, 2026",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5199701",
+    "access": "Indexed author-posted abstract and revision metadata; full paper inaccessible in this review",
+    "finding": "Investigates the skipped-month convention, longer holding periods, turnover, capacity, and trading costs.",
+    "application": "Highlights sensitivity to horizon and costs. It does not establish a ten-session breakout edge."
+  },
+  {
+    "title": "Getting Started with Technical Analysis — entry-strategy examples",
+    "authors": "Fidelity Investments",
+    "year": null,
+    "type": "Practitioner education, not a research validation",
+    "url": "https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/learning-center/Getting-Started-Tech-Analysis.pdf#page=37",
+    "access": "Educational slides, entry strategy and breakout examples",
+    "finding": "Illustrates price breaking resistance with increased volume.",
+    "application": "Explains the intuition. It does not identify 1.5 times twenty-session mean volume as an optimal threshold."
+  },
+  {
+    "title": "Average True Range indicator guide",
+    "authors": "Fidelity Investments",
+    "year": null,
+    "type": "Practitioner formula reference",
+    "url": "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr",
+    "access": "Full indicator definition and calculation",
+    "finding": "Defines true range, Wilder-style recursive ATR, and ATR as a non-directional volatility measure.",
+    "application": "Our true-range formula agrees. Our documented simple 14-session average differs from Wilder smoothing and is labeled explicitly."
+  }
+]
