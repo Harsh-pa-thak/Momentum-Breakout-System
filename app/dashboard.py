@@ -28,6 +28,7 @@ PAGES = [
     "Predictions",
     "Data quality",
     "Learn the method",
+    "Upload CSVs",
 ]
 
 st.set_page_config(
@@ -638,6 +639,12 @@ with st.sidebar:
     )
     st.caption("Saved logistic model · no live trading or UI retraining.")
 
+if page == "Upload CSVs":
+    from momentum_breakout.dashboard.upload_ui import render_upload
+
+    render_upload(ROOT)
+    st.stop()
+
 try:
     with st.spinner("Verifying source data, formulas, and saved predictions…"):
         run, verification = get_run(str(ROOT), str(run_path), artifact_fingerprint(ROOT, run_path))
@@ -655,7 +662,11 @@ with st.sidebar:
         "Adjusted synthetic price units\n\nNot a validated trading edge"
     )
 
-if page == "Overview":
+if run.manifest.get("kind") == "own_data_scoring" and page in ("Overview", "Predictions"):
+    from momentum_breakout.dashboard.scoring_view import render_scored
+
+    render_scored(run, page)
+elif page == "Overview":
     overview(run)
 elif page == "Market explorer":
     market_explorer(run)
