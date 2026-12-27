@@ -43,3 +43,136 @@ def worked_example(config: ConfigPath = Path("configs/base.yaml")) -> None:
     except ValueError as error:
         raise typer.BadParameter(str(error), param_hint="--config") from error
     typer.echo(json.dumps(result, indent=2))
+
+
+@app.command("fetch")
+def fetch(
+    config: ConfigPath = Path("configs/base.yaml"),
+    data_root: Annotated[Path, typer.Option(help="Ignored local data directory.")] = Path("data"),
+    full: Annotated[bool, typer.Option(help="Fetch all 50 stocks plus the benchmark.")] = False,
+    refresh: Annotated[
+        bool, typer.Option(help="Save a new snapshot instead of reusing cache.")
+    ] = False,
+) -> None:
+    """Fetch and audit the four-symbol pilot, or the recorded full universe."""
+    from momentum_breakout.data.pipeline import ingest
+    from momentum_breakout.data.providers import YFinanceProvider
+
+    settings = _load(config)
+    symbols = (
+        [*settings.data.universe, settings.data.benchmark]
+        if full
+        else [
+            "AAPL",
+            "NVDA",
+            "JPM",
+            settings.data.benchmark,
+        ]
+    )
+    try:
+        batch, report = ingest(
+            settings, YFinanceProvider(), data_root, symbols, refresh=refresh, progress=typer.echo
+        )
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(f"Audit: {batch / 'audit.md'}")
+    typer.echo(
+        f"Dataset: {report['canonical_path'] or 'unavailable; see provider errors in audit'}"
+    )
+    if report["status"] != "passed":
+        raise typer.Exit(code=1)
+
+
+@app.command("import-data")
+def import_data(
+    symbol: str,
+    source: Path,
+    config: ConfigPath = Path("configs/base.yaml"),
+    data_root: Path = Path("data"),
+) -> None:
+    """Import provider-shaped CSV/Parquet using the same snapshot and audit path."""
+    from momentum_breakout.data.pipeline import ingest
+    from momentum_breakout.data.providers import FileProvider
+
+    try:
+        batch, report = ingest(_load(config), FileProvider(source), data_root, [symbol])
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(f"Audit: {batch / 'audit.md'}")
+    if report["status"] != "passed":
+        raise typer.Exit(code=1)
+
+
+@app.command("build-events")
+def build_events(
+    batch: Annotated[Path | None, typer.Option(help="Batch directory; defaults to latest.")] = None,
+    config: ConfigPath = Path("configs/base.yaml"),
+) -> None:
+    """Detect completed-bar breakouts and save an inspectable CSV and Parquet."""
+    import pandas as pd
+
+    from momentum_breakout.data.snapshots import content_hash
+    from momentum_breakout.signals.breakouts import detect_breakouts
+
+    try:
+        batch = _batch_path(batch)
+        settings = _load(config)
+        report = json.loads((batch / "audit.json").read_text())
+        if report["status"] != "passed" or not report["benchmark_available"]:
+            raise ValueError("Resolve failed/quarantined symbols and benchmark coverage first.")
+        path = Path(report["canonical_path"])
+        if content_hash(path) != report["canonical_sha256"]:
+            raise ValueError("Canonical dataset content hash mismatch.")
+        if settings.model_dump_json(indent=2) + "\n" != (batch / "config.json").read_text():
+            raise ValueError("Configuration differs from the batch; create a named new batch.")
+        events = detect_breakouts(pd.read_parquet(path), settings)
+        events.to_parquet(batch / "events.parquet", index=False)
+        events.to_csv(batch / "events.csv", index=False)
+        counts = events.assign(year=events["signal_session"].dt.year).groupby("year").size()
+        typer.echo(f"Detected {len(events)} breakouts. CSV: {batch / 'events.csv'}")
+        typer.echo(counts.to_string())
+    except (ValueError, OSError, KeyError) as error:
+        raise typer.BadParameter(str(error)) from error
+
+
+@app.command("validate-data")
+def validate_data(
+    batch: Annotated[Path | None, typer.Option(help="Batch directory; defaults to latest.")] = None,
+) -> None:
+    """Rebuild each canonical symbol from retained snapshots, without downloading."""
+    import pandas as pd
+
+    from momentum_breakout.data.canonical import canonicalize
+    from momentum_breakout.data.snapshots import SnapshotStore, content_hash
+
+    try:
+        batch = _batch_path(batch)
+        audit = json.loads((batch / "audit.json").read_text())
+        settings = ResearchConfig.model_validate_json((batch / "config.json").read_text())
+        if audit["status"] != "passed":
+            raise ValueError(
+                "Batch is incomplete; inspect audit.json and resolve exclusions first."
+            )
+        tables = []
+        for record in audit["results"]:
+            source = SnapshotStore.read(Path(record["snapshot_path"]))
+            rebuilt, report = canonicalize(source, settings.signal.lookback_sessions)
+            if report["status"] != "passed":
+                raise ValueError(f"{record['symbol']}: snapshot no longer passes validation.")
+            path = Path(record["canonical_path"])
+            if content_hash(path) != record["canonical_sha256"]:
+                raise ValueError(f"{record['symbol']}: canonical hash mismatch.")
+            pd.testing.assert_frame_equal(rebuilt, pd.read_parquet(path))
+            tables.append(rebuilt)
+        combined = pd.concat(tables, ignore_index=True).sort_values(["symbol", "session"])
+        path = Path(audit["canonical_path"])
+        if content_hash(path) != audit["canonical_sha256"]:
+            raise ValueError("Combined canonical dataset hash mismatch.")
+        pd.testing.assert_frame_equal(
+            combined.reset_index(drop=True), pd.read_parquet(path).reset_index(drop=True)
+        )
+    except (ValueError, OSError, KeyError, AssertionError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(
+        f"Verified {len(tables)} symbol snapshots and {len(combined)} canonical bars offline."
+    )

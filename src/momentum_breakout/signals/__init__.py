@@ -1,0 +1,1 @@
+"""Completed-bar breakout detection."""
