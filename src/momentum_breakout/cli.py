@@ -135,6 +135,28 @@ def build_events(
         raise typer.BadParameter(str(error)) from error
 
 
+@app.command("prototype")
+def prototype(
+    batch: Annotated[Path | None, typer.Option(help="Passed batch; defaults to latest.")] = None,
+    config: ConfigPath = Path("configs/base.yaml"),
+    output_root: Path = Path("artifacts/prototypes"),
+) -> None:
+    """Train one earlier-years logistic model and save 2023 development predictions."""
+    from momentum_breakout.models.prototype import run_prototype
+
+    try:
+        destination, report = run_prototype(_batch_path(batch), _load(config), output_root)
+    except (ValueError, OSError, KeyError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(f"Report: {destination / 'report.md'}")
+    typer.echo(f"Predictions: {destination / 'predictions.csv'}")
+    typer.echo(
+        f"Training events: {report['training_events']}; "
+        f"2023 evaluation: {report['evaluation_events']}"
+    )
+    typer.echo("Development prototype only. Proposed 2024–2025 final holdout unused.")
+
+
 @app.command("validate-data")
 def validate_data(
     batch: Annotated[Path | None, typer.Option(help="Batch directory; defaults to latest.")] = None,
