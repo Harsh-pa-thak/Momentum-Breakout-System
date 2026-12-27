@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "momentum-breakout"
+version = "0.1.0"
+description = "Reproducible research on machine-learning selection of stock breakouts."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "exchange-calendars>=4.5,<5",
+    "numpy>=2,<3",
+    "pandas>=2.2,<4",
+    "plotly>=6,<7",
+    "pyarrow>=18,<25",
+    "pydantic>=2.10,<3",
+    "pyyaml>=6,<7",
+    "scikit-learn>=1.6,<1.10",
+    "streamlit>=1.45,<2",
+    "typer>=0.15,<1",
+    "yfinance>=0.2.54,<2",
+]
+
+[project.scripts]
+momentum-breakout = "momentum_breakout.cli:app"
+
+[dependency-groups]
+dev = [
+    "playwright>=1.50,<2",
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# UI copy and CSS keep readable prose; Ruff still formats the Python structure.
+"app/dashboard.py" = ["E501"]
+"src/momentum_breakout/dashboard/upload_ui.py" = ["E501"]
+"src/momentum_breakout/dashboard/scoring_view.py" = ["E501"]

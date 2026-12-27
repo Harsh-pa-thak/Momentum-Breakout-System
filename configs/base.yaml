@@ -1,0 +1,43 @@
+schema_version: 1
+name: v1-foundations
+status: draft
+random_seed: 42
+
+data:
+  calendar: XNYS
+  benchmark: SPY
+  price_convention: dividend_split_adjusted_synthetic
+  volume_policy: normalize_split_basis_or_exclude_affected_windows
+  warmup_sessions: 252
+  # Recorded before data downloads or strategy-outcome inspection.
+  universe: [AAPL, MSFT, NVDA, INTC, CSCO, ORCL, IBM, ADBE, QCOM, TXN,
+             GOOGL, META, DIS, CMCSA, VZ, AMZN, HD, MCD, NKE, SBUX,
+             PG, KO, PEP, WMT, COST, JNJ, MRK, PFE, UNH, AMGN,
+             JPM, BAC, WFC, GS, AXP, CAT, HON, UPS, UNP,
+             XOM, CVX, COP, LIN, APD, SHW, NEE, DUK, SO, AMT, PLD]
+  universe_snapshot_date: 2026-12-26
+  universe_rationale: >-
+    Manually selected convenience sample of 50 familiar US-listed stocks across
+    broad business groups, selected without strategy outcomes, present-day
+    size/liquidity screens, or historical index-membership claims.
+    See docs/universe_selection.md for the selection record and limitations.
+  download_start: 2015-01-01
+  download_end_exclusive: 2026-01-01
+  # Finalize boundaries after the coverage/event-count audit, before modeling.
+  signal_start: null
+  signal_end: null
+  holdout_start: null
+
+signal:
+  lookback_sessions: 20
+  minimum_relative_volume: 1.5
+
+execution:
+  holding_sessions: 10
+  slippage_bps_per_side: 5.0
+  fee_bps_per_side: 2.0
+
+portfolio:
+  initial_cash: 100000.0
+  maximum_positions: 10
+  target_entry_equity_fraction: 0.10
