@@ -13,9 +13,9 @@ methodology into one place.
 **Still to build:** the portfolio simulator, full expanding-window experiments,
 XGBoost, calibration and threshold selection, final-holdout evaluation, and
 portfolio-level replay accounting. The current predictions are an exploratory prototype,
-not the completed research system. See [the full specification](PROJECT_SPECIFICATION.md).
+not the completed research system. See [the implementation status](docs/project_status.md).
 
-Start with [the current local outputs](START_HERE.md).
+Use the launch instructions below to open the dashboard.
 
 ## Open the dashboard
 
