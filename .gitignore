@@ -11,3 +11,34 @@ build/
 .env.*
 /data/
 /artifacts/
+
+# Local credentials and agent workspace configuration
+.aws/
+.agents/
+.codex/
+.codex*
+AGENTS.md
+
+# Virtual environments, caches, and generated files
+venv/
+env/
+.mypy_cache/
+.pyright/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local Streamlit configuration and secrets
+.streamlit/
+
+# Local project planning documents
+/PROJECT_SPECIFICATION.md
+/START_HERE.md
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+*~
