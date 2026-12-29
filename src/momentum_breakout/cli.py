@@ -225,3 +225,31 @@ def verify_saved_run(
     typer.echo(f"Verification report: {output}")
     if report["status"] != "passed":
         raise typer.Exit(code=1)
+
+
+@app.command("backtest")
+def backtest(
+    run: Annotated[Path | None, typer.Option(help="Saved experiment; defaults to latest.")] = None,
+) -> None:
+    """Save verified daily baseline portfolios for a saved experiment's scoring window."""
+    from momentum_breakout.dashboard.artifacts import available_runs, load_saved_run
+    from momentum_breakout.portfolio.artifacts import build_baselines
+
+    root = Path.cwd()
+    try:
+        candidates = available_runs(root)
+        if run is None and not candidates:
+            raise ValueError(
+                "No saved experiment found. Run prototype or score uploaded CSVs first."
+            )
+        path, report = build_baselines(load_saved_run(root, run or candidates[0]))
+    except (OSError, ValueError, KeyError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(f"Verified portfolio artifacts: {path}")
+    for name, metrics in report["metrics"].items():
+        typer.echo(
+            f"{name}: {metrics['trade_count']} trades; "
+            f"final equity {metrics['final_equity']:,.2f}; "
+            f"net return {metrics['net_total_return']:.2%}"
+        )
+    typer.echo("Development results; benchmark exposure differs. 2024–2025 holdout unused.")

@@ -8,9 +8,10 @@ immutable provider snapshots, canonical-data audits, breakout detection, 17
 features, ten-session outcome labels, and an initial logistic model that scores
 2023 development events using earlier training data. A local Streamlit dashboard
 brings the data, detections, predictions, historical replay, verification, and
-methodology into one place.
+methodology into one place. Baseline portfolios now add cash and position
+ledgers, fees, deterministic selection, daily equity curves and recorded skips.
 
-**Still to build:** the portfolio simulator, full expanding-window experiments,
+**Still to build:** ML-filtered and exposure-matched portfolios, full expanding-window experiments,
 XGBoost, calibration and threshold selection, final-holdout evaluation, and
 portfolio-level replay accounting. The current predictions are an exploratory prototype,
 not the completed research system. See [the implementation status](docs/project_status.md).
@@ -38,6 +39,8 @@ happen in the dashboard.
   date, event, or model resets reveal.
 - **Predictions:** all 200 saved scores, optional development outcomes, and
   calibration evidence. Display filters do not change the saved model or metrics.
+- **Portfolios:** run and compare alphabetical and volume-ranked baselines; inspect
+  equity, drawdown, cash, holdings, costs, completed trades and every skipped signal.
 - **Data quality:** independent checks, corporate actions, coverage, and provenance.
 - **Learn the method:** formulas, timing, costs, exact feature conventions, and
   research-source explanations.
@@ -60,6 +63,7 @@ uv run momentum-breakout validate-data     # Rebuild latest batch offline
 uv run momentum-breakout verify-run        # Independent formulas/artifact audit
 uv run momentum-breakout build-events     # Save detections to CSV and Parquet
 uv run momentum-breakout prototype        # Save 2023 development predictions
+uv run momentum-breakout backtest         # Simulate latest saved experiment's score window
 ```
 
 Fetch prints its audit and dataset paths. The following commands default to the
@@ -85,6 +89,7 @@ artifacts/prototypes/<id>/predictions.csv Every eligible 2023 model score
 artifacts/prototypes/<id>/features.parquet Development event features
 artifacts/prototypes/<id>/labels.parquet   Complete and unresolved outcomes
 artifacts/prototypes/<id>/model.joblib     Saved local logistic pipeline
+artifacts/prototypes/<id>/portfolios/<id>/ Baseline ledgers, curves, metrics and hashes
 artifacts/prototypes/attempts.jsonl        Started/completed/failed attempt log
 ```
 
@@ -126,6 +131,12 @@ single-symbol import remains available for individual file audits.
 The full specification remains partially implemented. See
 [progress by milestone](docs/project_status.md) for the exact remaining work.
 
+The **Portfolios** page works with original and uploaded experiments. Read
+[the simulator guide](docs/portfolio_simulator.md) for the cash and fee formulas,
+metric conventions and saved artifacts, and
+[the baseline verification result](reports/portfolio_baseline.md) for the real
+2023 run. The benchmark has different exposure and is shown as market context.
+
 ## Understand the first model
 
 The named prototype uses one regularized logistic setting (C=1), training-only
@@ -153,5 +164,7 @@ gaps, splits, snapshot reuse/tampering, label horizons, future-bar isolation,
 training-only scaling, and an offline ingestion-to-predictions fixture. A model's
 predictive success is never a test assertion.
 
-Dashboard tests additionally check future masking, reveal resets, all six views,
-missing artifacts, and detection of altered features, labels, and probabilities.
+Dashboard tests additionally check future masking, reveal resets, saved views,
+missing artifacts, and detection of altered features, labels, probabilities and
+portfolio ledgers. Portfolio tests reconcile a trade by hand and check daily
+valuation, cash/capacity limits, deterministic ranking, missing bars and timing.

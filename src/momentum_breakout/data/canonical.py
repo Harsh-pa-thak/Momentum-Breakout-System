@@ -1,8 +1,8 @@
 """Adjustment and coverage checks, without filling missing executable bars."""
 
+import exchange_calendars as xcals
 import numpy as np
 import pandas as pd
-import exchange_calendars as xcals
 
 from momentum_breakout.data.snapshots import Snapshot
 
@@ -43,9 +43,8 @@ def canonicalize(snapshot: Snapshot, volume_lookback: int = 20) -> tuple[pd.Data
     numeric = frame[list(REQUIRED)].apply(pd.to_numeric, errors="coerce")
     finite = pd.Series(np.isfinite(numeric).all(axis=1), index=index)
     positive_prices = (numeric[["Open", "High", "Low", "Close", "Adj Close"]] > 0).all(axis=1)
-    consistent = (
-        (numeric["High"] >= numeric[["Open", "Close", "Low"]].max(axis=1))
-        & (numeric["Low"] <= numeric[["Open", "Close", "High"]].min(axis=1))
+    consistent = (numeric["High"] >= numeric[["Open", "Close", "Low"]].max(axis=1)) & (
+        numeric["Low"] <= numeric[["Open", "Close", "High"]].min(axis=1)
     )
     actions_valid = (numeric["Dividends"] >= 0) & (numeric["Stock Splits"] >= 0)
     if "Capital Gains" in frame:
@@ -70,10 +69,9 @@ def canonicalize(snapshot: Snapshot, volume_lookback: int = 20) -> tuple[pd.Data
     on_calendar["valid"] = valid.reindex(expected, fill_value=False)
     on_calendar["split"] = numeric["Stock Splits"].gt(0).reindex(expected, fill_value=False)
     window = volume_lookback + 1
-    eligible = (
-        on_calendar["valid"].rolling(window, min_periods=window).sum().eq(window)
-        & on_calendar["split"].rolling(window, min_periods=window).sum().eq(0)
-    )
+    eligible = on_calendar["valid"].rolling(window, min_periods=window).sum().eq(
+        window
+    ) & on_calendar["split"].rolling(window, min_periods=window).sum().eq(0)
     bars["volume_window_eligible"] = eligible.reindex(index, fill_value=False)
     bars["volume_basis"] = "provider_as_received_unverified"
     bars["price_convention"] = "dividend_split_adjusted_synthetic"

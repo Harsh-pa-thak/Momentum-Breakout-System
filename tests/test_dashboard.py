@@ -8,13 +8,25 @@ import pytest
 from pandas.testing import assert_frame_equal
 from streamlit.testing.v1 import AppTest
 
-from momentum_breakout.dashboard.artifacts import load_saved_run
+from momentum_breakout.dashboard.artifacts import load_saved_run, local_path
 from momentum_breakout.dashboard.replay import replay_payload
 from momentum_breakout.dashboard.verification import verify_run
 from momentum_breakout.models.prototype import run_prototype
 from momentum_breakout.signals.breakouts import detect_breakouts
 
 APP = Path(__file__).resolve().parents[1] / "app/dashboard.py"
+
+
+def test_old_absolute_data_paths_resolve_after_moving_the_workspace(tmp_path):
+    root = tmp_path / "Momentum Breakout System"
+    bars = root / "data/own_data/bars.parquet"
+    bars.parent.mkdir(parents=True)
+    bars.write_bytes(b"retained data")
+    old = Path("/previous/location/Momentum Breakout System/data/own_data/bars.parquet")
+    assert local_path(root, str(old)) == bars
+    assert local_path(root, "data/own_data/bars.parquet") == bars
+    unrelated = "/unrelated/project/data/own_data/bars.parquet"
+    assert local_path(root, unrelated) == Path(unrelated)
 
 
 @pytest.fixture
@@ -125,3 +137,38 @@ def test_dashboard_handles_missing_artifacts_without_a_traceback(tmp_path, monke
     at = AppTest.from_file(str(APP), default_timeout=15).run()
     assert not at.exception
     assert any("No supported saved prediction run" in error.value for error in at.error)
+
+
+def test_portfolio_dashboard_build_cli_roundtrip_and_tamper_protection(saved_run, monkeypatch):
+    from typer.testing import CliRunner
+
+    from momentum_breakout.cli import app
+    from momentum_breakout.portfolio.artifacts import available_portfolios, load_portfolio
+
+    monkeypatch.setenv("MOMENTUM_PROJECT_ROOT", str(saved_run.root))
+    at = AppTest.from_file(str(APP), default_timeout=45).run()
+    at.radio(key="navigation").set_value("Portfolios").run()
+    assert not at.exception
+    assert any("Run the simulation" in message.value for message in at.info)
+    at.button(key="build-portfolios").click().run()
+    assert not at.exception
+    assert at.success
+    paths = available_portfolios(saved_run)
+    assert len(paths) == 1
+    report, results = load_portfolio(saved_run, paths[0])
+    assert report["eligible_events"] == len(saved_run.predictions)
+    assert all(
+        result.daily.session.max() < pd.Timestamp("2024-01-01") for result in results.values()
+    )
+    assert len(at.get("plotly_chart")) >= 4
+    at.selectbox(key="portfolio-strategy").set_value("relative_volume").run()
+    assert not at.exception
+    monkeypatch.chdir(saved_run.root)
+    command = CliRunner().invoke(app, ["backtest", "--run", str(saved_run.path)])
+    assert command.exit_code == 0, command.output
+    assert "Verified portfolio artifacts" in command.output
+    assert len(available_portfolios(saved_run)) == 2
+    file = paths[0] / "all_breakouts_daily.csv"
+    file.write_text(file.read_text() + "tampered\n")
+    with pytest.raises(ValueError, match="content hash mismatch"):
+        load_portfolio(saved_run, paths[0])

@@ -397,7 +397,7 @@ def verify_uploaded_details(run, groups, benchmark, sessions):
     from momentum_breakout.dashboard.artifacts import load_saved_run
 
     manifest = run.manifest
-    source = load_saved_run(run.root, Path(manifest["source_model_run"]))
+    source = load_saved_run(run.root, local_path(run.root, manifest["source_model_run"]))
     assert manifest["model_sha256"] == source.manifest["model_sha256"]
     assert manifest["model_id"] == source.manifest["model_id"]
     assert (

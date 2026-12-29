@@ -72,9 +72,18 @@ def test_combined_csv_scoring_roundtrip_and_no_refitting(upload_case, monkeypatc
     app.run()
     assert not app.exception
     assert app.title[0].value == "Your uploaded experiment"
-    for page in ["Predictions", "Market explorer", "Breakout replay", "Data quality"]:
+    for page in ["Predictions", "Market explorer", "Breakout replay", "Data quality", "Portfolios"]:
         app.radio(key="navigation").set_value(page).run()
         assert not app.exception, (page, app.exception)
+    app.button(key="build-portfolios").click().run()
+    assert not app.exception
+    assert app.success
+    from momentum_breakout.portfolio.artifacts import available_portfolios, load_portfolio
+
+    portfolio_report, portfolios = load_portfolio(run, available_portfolios(run)[0])
+    assert portfolio_report["eligible_events"] == len(run.predictions)
+    assert portfolio_report["source_run"] == str(path.resolve())
+    assert portfolios["all_breakouts"].daily.session.max() < pd.Timestamp("2024-01-01")
 
 
 def test_validation_blocks_missing_sessions(upload_case):

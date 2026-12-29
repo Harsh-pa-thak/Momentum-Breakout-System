@@ -27,12 +27,12 @@ research project, not an execution platform or a claim of a trading edge.
 | Target entry size | 10% of pre-entry equity, capped by cash including fees |
 
 Do not add dividends or split adjustments again to the adjusted ledger. These
-prices are proxies rather than historical executable dollar quotes. Portfolio
-settings are recorded now; the portfolio simulator is not implemented yet.
+prices are proxies rather than historical executable dollar quotes. The
+[baseline simulator](portfolio_simulator.md) implements these portfolio settings.
 
-The future simulator will reuse `calculate_trade_return` to reconcile isolated
-trades and event labels. The reference example is deliberately separate from the
-future provider, canonical-data, and full event-generation pipeline.
+The simulator and event labels share the same per-side execution arithmetic.
+Isolated portfolio trades reconcile with `calculate_trade_return`. The reference
+example remains independent of the provider and canonical-data pipeline.
 
 ## Decisions still open
 
@@ -51,8 +51,8 @@ The first exploratory prototype implements [17 exact feature formulas](feature_d
 one regularized logistic setting, training-only scaling, and a purged 2016–2022 /
 2023 development split. It excludes 2024–2025 entirely from labeling and modeling.
 This provides a working data-to-predictions path; it does not complete the expanding
-fold protocol, final model selection, calibration, threshold selection, portfolio
-accounting, or final holdout. Attempts are recorded under local prototype artifacts.
+fold protocol, final model selection, calibration, threshold selection, ML
+portfolio comparisons, or final holdout. Attempts are recorded under local prototype artifacts.
 
 The local dashboard now exposes this saved development run, including a masked
 historical replay and methodology view. It gates display on an independent

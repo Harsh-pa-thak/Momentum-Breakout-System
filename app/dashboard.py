@@ -26,6 +26,7 @@ PAGES = [
     "Market explorer",
     "Breakout replay",
     "Predictions",
+    "Portfolios",
     "Data quality",
     "Learn the method",
     "Upload CSVs",
@@ -160,8 +161,11 @@ def overview(run):
         st.markdown(
             "**03 · Historical predictions**  \nOne logistic model; no retraining happens in this dashboard."
         )
+        st.markdown(
+            "**04 · Baseline portfolios**  \nCash, holdings, costs, equity curves and execution decisions on the Portfolios page."
+        )
         st.caption(
-            "Portfolio simulation, XGBoost, and final-holdout evaluation remain future work."
+            "ML portfolio filtering, XGBoost, and final-holdout evaluation remain future work."
         )
     st.divider()
     left, right = st.columns([1.65, 1], gap="large")
@@ -340,7 +344,7 @@ def breakout_replay(run):
         )
         c.metric("Net event return", f"{outcome['net_return']:.2%}")
         st.caption(
-            "An event return is not a portfolio return. No position sizing or portfolio simulation is included."
+            "This is one event's return. The Portfolios page accounts for position sizing, cash, capacity and overlapping signals."
         )
         with st.expander("Entry, exit, slippage, and fee calculation"):
             table(
@@ -674,6 +678,10 @@ elif page == "Breakout replay":
     breakout_replay(run)
 elif page == "Predictions":
     predictions_page(run)
+elif page == "Portfolios":
+    from momentum_breakout.dashboard.portfolio_view import render_portfolio
+
+    render_portfolio(run)
 elif page == "Data quality":
     data_quality(run, verification)
 else:

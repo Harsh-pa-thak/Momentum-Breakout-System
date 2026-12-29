@@ -39,15 +39,22 @@ def ingest(
         record = {"symbol": symbol}
         try:
             snapshot = store.get(
-                provider, symbol, config.data.download_start,
-                config.data.download_end_exclusive, refresh=refresh,
+                provider,
+                symbol,
+                config.data.download_start,
+                config.data.download_end_exclusive,
+                refresh=refresh,
             )
-            record.update(snapshot_id=snapshot.metadata["snapshot_id"], snapshot_path=str(snapshot.path))
+            record.update(
+                snapshot_id=snapshot.metadata["snapshot_id"], snapshot_path=str(snapshot.path)
+            )
             bars, audit = canonicalize(snapshot, config.signal.lookback_sessions)
             record.update(audit)
             destination = batch / f"{symbol}.parquet"
             bars.to_parquet(destination, index=False)
-            record.update(canonical_path=str(destination), canonical_sha256=content_hash(destination))
+            record.update(
+                canonical_path=str(destination), canonical_sha256=content_hash(destination)
+            )
             # Quarantined data remains inspectable, but is never silently promoted.
             if record["status"] == "passed":
                 tables.append(bars)
@@ -72,7 +79,9 @@ def ingest(
         "requested_symbols": list(symbols),
         "passed_symbols": passed,
         "benchmark_available": config.data.benchmark in passed,
-        "benchmark_alignment": "full requested exchange calendar" if config.data.benchmark in passed else "unavailable",
+        "benchmark_alignment": "full requested exchange calendar"
+        if config.data.benchmark in passed
+        else "unavailable",
         "canonical_path": str(canonical_path) if tables else None,
         "canonical_sha256": content_hash(canonical_path) if tables else None,
         "results": results,
@@ -85,8 +94,12 @@ def ingest(
     }
     (batch / "audit.json").write_text(json.dumps(report, indent=2) + "\n")
     lines = [
-        "# Data ingestion audit", "", f"Batch: `{batch.name}`", "",
-        f"Status: **{report['status']}**; {len(passed)}/{len(symbols)} symbols passed.", "",
+        "# Data ingestion audit",
+        "",
+        f"Batch: `{batch.name}`",
+        "",
+        f"Status: **{report['status']}**; {len(passed)}/{len(symbols)} symbols passed.",
+        "",
         "| Symbol | Status | Rows | Missing sessions | Invalid sessions | Split events |",
         "|---|---|---:|---:|---:|---:|",
     ]

@@ -189,7 +189,12 @@ def score_uploads(root: Path, model_path: Path, batch: Path, start: date, end: d
             for name in ("features.parquet", "labels.parquet", "coefficients.csv")
         },
     }
-    metric_names = ("average_precision", "brier_score", "constant_brier_score", "evaluation_prevalence")
+    metric_names = (
+        "average_precision",
+        "brier_score",
+        "constant_brier_score",
+        "evaluation_prevalence",
+    )
     manifest["source_development_metrics"] = {key: manifest.pop(key) for key in metric_names}
     manifest["status"] = "frozen_model_scoring"
     (destination / "report.json").write_text(json.dumps(manifest, indent=2) + "\n")

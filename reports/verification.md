@@ -34,8 +34,10 @@ timestamp resolutions are normalized for semantic comparison.
 ## Current scope
 
 The dashboard loads the existing logistic prototype. It does not refit models,
-download data, choose thresholds, create portfolio returns, or evaluate the
+download data, choose thresholds, or evaluate the
 proposed 2024–2025 final holdout. The saved 2023 scores remain uncalibrated.
+The later **Portfolios** feature adds verified baseline simulations; see
+[its separate verification result](portfolio_baseline.md).
 
 The full rule-hit set includes 153 hits in the 2015 warm-up year. There are
 2,123 hits in the proposed 2016–2025 study. Research eligibility is checked

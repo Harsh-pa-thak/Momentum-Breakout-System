@@ -13,7 +13,18 @@ from momentum_breakout.data.snapshots import content_hash
 
 def local_path(root: Path, value: str) -> Path:
     path = Path(value)
-    return path if path.is_absolute() else root / path
+    if not path.is_absolute():
+        return root / path
+    if path.exists():
+        return path
+    # Older uploaded runs saved absolute paths. Allow a relocated workspace to
+    # resolve its own data/artifacts; all content hashes are still checked.
+    for index, part in enumerate(path.parts[:-1]):
+        if part == root.name and path.parts[index + 1] in ("data", "artifacts"):
+            relocated = root.joinpath(*path.parts[index + 1 :])
+            if relocated.exists():
+                return relocated
+    return path
 
 
 @dataclass

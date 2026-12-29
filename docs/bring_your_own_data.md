@@ -50,8 +50,11 @@ requires scoring again; each score operation saves a separate run.
 
 New-data scores are uncalibrated experimental estimates. Source-model development
 metrics are kept separately in provenance and are not presented as performance
-on the uploaded data. No orders, brokerage actions, or portfolio returns are
-produced. Other exchanges, intraday bars, and alternative benchmarks require an
+on the uploaded data. Scoring produces no brokerage actions. After saving a run,
+open **Portfolios** and click **Run baseline simulation** to inspect cash, positions,
+fees, trades, skips and equity curves for its scoring window. These are historical
+simulations; predictions do not select the baseline trades. See
+[the simulator guide](portfolio_simulator.md). Other exchanges, intraday bars, and alternative benchmarks require an
 explicit modeling/calendar extension.
 
 See [the project status](project_status.md) for outstanding specification work.

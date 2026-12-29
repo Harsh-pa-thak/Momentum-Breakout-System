@@ -86,4 +86,6 @@ These checks establish internal consistency within the stated conventions. They
 do not certify Yahoo data against an independent vendor, reconstruct historical
 data vintages, remove survivorship bias, or prove profitability. The uncalibrated
 prototype's Brier score remains worse than the constant baseline. Full temporal
-experiments, portfolio accounting, and final-holdout evaluation are still required.
+experiments, ML portfolio comparisons, robustness studies and final-holdout
+evaluation are still required. Baseline portfolio accounting is now implemented;
+see [the simulator guide](portfolio_simulator.md).
