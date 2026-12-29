@@ -172,3 +172,92 @@ def test_portfolio_dashboard_build_cli_roundtrip_and_tamper_protection(saved_run
     file.write_text(file.read_text() + "tampered\n")
     with pytest.raises(ValueError, match="content hash mismatch"):
         load_portfolio(saved_run, paths[0])
+
+
+def test_research_audit_cli_evaluation_dashboard_and_saved_integrity(
+    saved_run, monkeypatch, tmp_path
+):
+    from sklearn.pipeline import Pipeline
+    from typer.testing import CliRunner
+
+    from momentum_breakout.cli import app
+    from momentum_breakout.evaluation.artifacts import available_evaluations, load_evaluation
+
+    monkeypatch.chdir(saved_run.root)
+    monkeypatch.setenv("MOMENTUM_PROJECT_ROOT", str(saved_run.root))
+    plan = tmp_path / "evaluation.yaml"
+    original = (APP.parents[1] / "configs/evaluation.yaml").read_text()
+    plan.write_text(
+        original.replace("minimum_validation_per_class: 5", "minimum_validation_per_class: 1")
+    )
+    args = ["evaluate", "--run", str(saved_run.path), "--plan", str(plan)]
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Audit and dashboard reads must not fit")
+
+    with monkeypatch.context() as context:
+        context.setattr(Pipeline, "fit", forbidden)
+        audit = CliRunner().invoke(app, [*args, "--audit-only"])
+        assert audit.exit_code == 0, audit.output
+        audit_result = load_evaluation(saved_run, available_evaluations(saved_run)[0])
+        assert audit_result.manifest["status"] == "audit_only"
+        assert not audit_result.models
+        assert audit_result.tables["trials"].status.eq("not_run").all()
+        at = AppTest.from_file(str(APP), default_timeout=45).run()
+        at.radio(key="navigation").set_value("Research Results").run()
+        assert not at.exception
+        assert any("Audit-only" in message.value for message in at.info)
+    evaluated = CliRunner().invoke(app, args)
+    assert evaluated.exit_code == 0, evaluated.output
+    paths = available_evaluations(saved_run)
+    assert len(paths) == 2
+    result = load_evaluation(saved_run, paths[0])
+    assert result.manifest["completed_folds"] == 4
+    assert result.manifest["status"] == "evaluated"
+    assert result.tables["coverage"].missing_sessions.sum() == 0
+    # The existing 2023 prototype is reproduced by the corresponding fold.
+    new = (
+        result.tables["predictions"]
+        .loc[result.tables["predictions"].fold.eq("2023")]
+        .set_index("event_id")
+    )
+    old = saved_run.predictions.set_index("event_id").loc[new.index]
+    np.testing.assert_allclose(new.probability, old.probability, rtol=1e-10, atol=1e-12)
+    with monkeypatch.context() as context:
+        context.setattr(Pipeline, "fit", forbidden)
+        at = AppTest.from_file(str(APP), default_timeout=45).run()
+        at.radio(key="navigation").set_value("Research Results").run()
+        assert not at.exception
+        assert len(at.get("plotly_chart")) >= 7
+        at.selectbox(key="research-fold").set_value("pooled").run()
+        assert not at.exception
+        assert at.selectbox(key="research-evaluation").value == paths[0]
+        at.selectbox(key="research-evaluation").set_value(paths[1]).run()
+        assert not at.exception
+    damaged = paths[0] / "predictions.csv"
+    damaged.write_text(damaged.read_text() + "changed\n")
+    with pytest.raises(ValueError, match="content hash mismatch"):
+        load_evaluation(saved_run, paths[0])
+
+
+def test_research_pipeline_blocks_training_when_support_is_insufficient(saved_run, monkeypatch):
+    from sklearn.pipeline import Pipeline
+
+    from momentum_breakout.evaluation.artifacts import load_evaluation, run_evaluation
+    from momentum_breakout.evaluation.plan import EvaluationPlan
+
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("Unsupported folds must not fit")
+
+    monkeypatch.setattr(Pipeline, "fit", forbidden)
+    path, report = run_evaluation(saved_run, EvaluationPlan(minimum_training_events=10000))
+    assert report["status"] == "blocked_insufficient_support"
+    assert report["usable_folds"] == 0 and report["completed_folds"] == 0
+    assert report["blockers"] == ["fewer_than_minimum_usable_folds"]
+    result = load_evaluation(saved_run, path)
+    assert len(result.tables["folds"]) == 4
+    assert result.tables["trials"].status.eq("skipped_insufficient_support").all()
+    assert not calls

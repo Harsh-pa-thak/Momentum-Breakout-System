@@ -35,8 +35,10 @@ not silently replaced after inspecting returns.
 
 Request January 1, 2015 inclusive through January 1, 2026 exclusive. The proposed
 study covers the ten complete years 2016–2025, with 2015 for feature warm-up;
-2024–2025 are proposed final holdout years. Exact experiment boundaries remain
-draft pending coverage, event-count, and label-support audits.
+2024–2025 are proposed final holdout years. The subsequent
+[development audit](expanding_evaluation.md) records 2016–2023 coverage/support and
+four expanding validation folds, with 2024–2025 still reserved. The full research
+contract remains draft pending model-search, calibration and threshold decisions.
 
 Pilot: AAPL and NVDA exercise split handling; JPM gives another business group;
 SPY exercises benchmark alignment. Pilot checks concern data quality, not which

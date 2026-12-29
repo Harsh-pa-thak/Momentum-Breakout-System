@@ -84,6 +84,12 @@ def test_combined_csv_scoring_roundtrip_and_no_refitting(upload_case, monkeypatc
     assert portfolio_report["eligible_events"] == len(run.predictions)
     assert portfolio_report["source_run"] == str(path.resolve())
     assert portfolios["all_breakouts"].daily.session.max() < pd.Timestamp("2024-01-01")
+    app.radio(key="navigation").set_value("Research Results").run()
+    assert not app.exception
+    assert any("frozen-model" in message.value for message in app.info)
+    app.button(key="research-source").click().run()
+    assert not app.exception
+    assert app.selectbox(key="selected-run").value == model
 
 
 def test_validation_blocks_missing_sessions(upload_case):

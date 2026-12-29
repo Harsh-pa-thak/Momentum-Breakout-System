@@ -50,9 +50,11 @@ example remains independent of the provider and canonical-data pipeline.
 The first exploratory prototype implements [17 exact feature formulas](feature_dictionary.md),
 one regularized logistic setting, training-only scaling, and a purged 2016–2022 /
 2023 development split. It excludes 2024–2025 entirely from labeling and modeling.
-This provides a working data-to-predictions path; it does not complete the expanding
-fold protocol, final model selection, calibration, threshold selection, ML
-portfolio comparisons, or final holdout. Attempts are recorded under local prototype artifacts.
+The later [expanding evaluation](expanding_evaluation.md) adds a recorded support
+audit and four annual 2020–2023 validation blocks with training expanding from
+2016. It retains the fixed C=1 setting and exposes all fold/trial results. This
+does not complete final model selection, calibration, threshold selection, ML
+portfolio comparisons, or final holdout. Attempts are retained locally.
 
 The local dashboard now exposes this saved development run, including a masked
 historical replay and methodology view. It gates display on an independent

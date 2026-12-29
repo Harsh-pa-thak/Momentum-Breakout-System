@@ -253,3 +253,47 @@ def backtest(
             f"net return {metrics['net_total_return']:.2%}"
         )
     typer.echo("Development results; benchmark exposure differs. 2024–2025 holdout unused.")
+
+
+@app.command("evaluate")
+def evaluate(
+    run: Annotated[
+        Path | None, typer.Option(help="Original experiment; latest original by default.")
+    ] = None,
+    plan: Annotated[Path, typer.Option(help="Recorded development evaluation protocol.")] = Path(
+        "configs/evaluation.yaml"
+    ),
+    audit_only: Annotated[
+        bool, typer.Option(help="Save support tables without fitting models.")
+    ] = False,
+) -> None:
+    """Audit support and evaluate C=1 logistic on purged expanding annual folds."""
+    from momentum_breakout.dashboard.artifacts import available_runs, load_saved_run
+    from momentum_breakout.evaluation.artifacts import run_evaluation
+    from momentum_breakout.evaluation.plan import load_plan
+
+    root = Path.cwd()
+    try:
+        if run is None:
+            candidates = [
+                path
+                for path in available_runs(root)
+                if json.loads((path / "report.json").read_text()).get("kind") != "own_data_scoring"
+            ]
+            if not candidates:
+                raise ValueError("No original research experiment. Run prototype first.")
+            run = candidates[0]
+        path, report = run_evaluation(
+            load_saved_run(root, run), load_plan(plan), audit_only=audit_only, progress=typer.echo
+        )
+    except (OSError, ValueError, KeyError, AssertionError) as error:
+        raise typer.BadParameter(str(error) or "Evaluation reconciliation failed.") from error
+    typer.echo(f"Verified evaluation: {path}")
+    typer.echo(
+        f"Status: {report['status']}; usable folds: {report['usable_folds']}; "
+        f"completed models: {report['completed_folds']}"
+    )
+    typer.echo("Development only. 2024–2025 holdout unused; no threshold or model search.")
+    if report["blockers"] or report["status"] == "partial_evaluation":
+        typer.echo("Inspect the support tables/trials before further experiments.")
+        raise typer.Exit(code=1)

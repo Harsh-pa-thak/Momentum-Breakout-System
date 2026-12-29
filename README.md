@@ -10,8 +10,10 @@ features, ten-session outcome labels, and an initial logistic model that scores
 brings the data, detections, predictions, historical replay, verification, and
 methodology into one place. Baseline portfolios now add cash and position
 ledgers, fees, deterministic selection, daily equity curves and recorded skips.
+Development research also includes a support audit and purged annual
+expanding-window evaluation of the fixed logistic model and constant comparator.
 
-**Still to build:** ML-filtered and exposure-matched portfolios, full expanding-window experiments,
+**Still to build:** ML-filtered and exposure-matched portfolios, broader model experiments,
 XGBoost, calibration and threshold selection, final-holdout evaluation, and
 portfolio-level replay accounting. The current predictions are an exploratory prototype,
 not the completed research system. See [the implementation status](docs/project_status.md).
@@ -41,6 +43,8 @@ happen in the dashboard.
   calibration evidence. Display filters do not change the saved model or metrics.
 - **Portfolios:** run and compare alphabetical and volume-ranked baselines; inspect
   equity, drawdown, cash, holdings, costs, completed trades and every skipped signal.
+- **Research Results:** coverage and class support, purged fold timelines, OOS
+  logistic/constant metrics, PR/calibration diagnostics and development feature audits.
 - **Data quality:** independent checks, corporate actions, coverage, and provenance.
 - **Learn the method:** formulas, timing, costs, exact feature conventions, and
   research-source explanations.
@@ -64,6 +68,8 @@ uv run momentum-breakout verify-run        # Independent formulas/artifact audit
 uv run momentum-breakout build-events     # Save detections to CSV and Parquet
 uv run momentum-breakout prototype        # Save 2023 development predictions
 uv run momentum-breakout backtest         # Simulate latest saved experiment's score window
+uv run momentum-breakout evaluate --audit-only # Audit original development data without fitting
+uv run momentum-breakout evaluate         # Fit/evaluate the recorded expanding folds
 ```
 
 Fetch prints its audit and dataset paths. The following commands default to the
@@ -90,6 +96,7 @@ artifacts/prototypes/<id>/features.parquet Development event features
 artifacts/prototypes/<id>/labels.parquet   Complete and unresolved outcomes
 artifacts/prototypes/<id>/model.joblib     Saved local logistic pipeline
 artifacts/prototypes/<id>/portfolios/<id>/ Baseline ledgers, curves, metrics and hashes
+artifacts/prototypes/<id>/evaluations/<id>/ Support audits, folds, OOS scores, models and metrics
 artifacts/prototypes/attempts.jsonl        Started/completed/failed attempt log
 ```
 
@@ -101,8 +108,9 @@ market histories are committed as fixtures. Offline tests use synthetic prices.
 [The universe record](docs/universe_selection.md) explains the convenience sample
 and survivorship bias. SPY supplies market context and is never a stock candidate.
 The requested window is 2015–2025, with 2015 available for warm-up; the proposed
-study is 2016–2025. The configuration remains a draft pending the full research
-contract and event-support audit.
+study is 2016–2025. The development support audit and fold protocol are recorded;
+the overall configuration remains a draft pending the complete model-search,
+calibration and threshold contract.
 
 The yfinance adapter explicitly records its adjustment/action options. Provider
 OHLC and adjusted close are retained. Canonical OHLC multiplies by Adj Close /
@@ -145,6 +153,12 @@ in 2023 are purged. It saves probabilities for every feature-eligible 2023 event
 including unresolved year-end horizons; only complete outcomes enter metrics.
 It does not use 2024–2025 outcomes or tune a threshold. Probabilities are
 uncalibrated estimates, and no portfolio-performance claim follows from them.
+
+The [expanding evaluation guide](docs/expanding_evaluation.md) describes the
+separate 2020–2023 development folds. Earlier training windows expand from 2016;
+label-end dates determine purging across every stock. Audit-only runs fit nothing,
+and model fitting requires sufficient coverage and at least three supported
+folds. The original prototype and uploaded-data scoring remain available.
 
 Exact formulas are in [the feature dictionary](docs/feature_dictionary.md).
 [The hand calculation](docs/worked_example.md) explains the entry, exit, and costs;

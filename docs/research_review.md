@@ -85,7 +85,9 @@ isolation. Replay checks verify that future bars and outcomes are omitted before
 These checks establish internal consistency within the stated conventions. They
 do not certify Yahoo data against an independent vendor, reconstruct historical
 data vintages, remove survivorship bias, or prove profitability. The uncalibrated
-prototype's Brier score remains worse than the constant baseline. Full temporal
-experiments, ML portfolio comparisons, robustness studies and final-holdout
-evaluation are still required. Baseline portfolio accounting is now implemented;
-see [the simulator guide](portfolio_simulator.md).
+prototype's Brier score remains worse than the constant baseline. The later
+[four-fold development evaluation](expanding_evaluation.md) adds broader temporal
+evidence with mixed ranking/probability results. Controlled model searches, ML
+portfolio comparisons, robustness studies and final-holdout evaluation are still
+required. Baseline portfolio accounting is implemented; see
+[the simulator guide](portfolio_simulator.md).

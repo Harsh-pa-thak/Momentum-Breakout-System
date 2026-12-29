@@ -27,6 +27,7 @@ PAGES = [
     "Breakout replay",
     "Predictions",
     "Portfolios",
+    "Research Results",
     "Data quality",
     "Learn the method",
     "Upload CSVs",
@@ -163,6 +164,9 @@ def overview(run):
         )
         st.markdown(
             "**04 · Baseline portfolios**  \nCash, holdings, costs, equity curves and execution decisions on the Portfolios page."
+        )
+        st.markdown(
+            "**05 · Development research**  \nSupport audits and purged expanding folds on the Research Results page."
         )
         st.caption(
             "ML portfolio filtering, XGBoost, and final-holdout evaluation remain future work."
@@ -682,6 +686,10 @@ elif page == "Portfolios":
     from momentum_breakout.dashboard.portfolio_view import render_portfolio
 
     render_portfolio(run)
+elif page == "Research Results":
+    from momentum_breakout.dashboard.research_view import render_research
+
+    render_research(run)
 elif page == "Data quality":
     data_quality(run, verification)
 else:
