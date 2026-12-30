@@ -1,10 +1,22 @@
 name: Offline checks
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -17,3 +29,58 @@ jobs:
       - run: uv run pytest
       - run: uv run momentum-breakout validate-config
       - run: uv run momentum-breakout worked-example
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.17"
+          enable-cache: true
+      - name: Build wheel and source distribution
+        run: uv build --no-sources
+      - name: Install and smoke-test both distributions outside the checkout
+        run: bash .github/scripts/smoke-packages.sh
+
+  review:
+    name: Automated review and suggestions
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.17"
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
+        with:
+          reviewdog_version: v0.21.3
+      - name: Review changed lines with Ruff
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
+        run: |
+          uv run ruff check --output-format rdjson --exit-zero . |
+            reviewdog -f=rdjson -name=ruff -reporter=github-pr-review \
+              -filter-mode=added -level=warning -fail-level=none
+      - name: Prepare safe fix and formatting suggestions
+        run: |
+          uv run ruff check --fix-only --no-unsafe-fixes .
+          uv run ruff format .
+      - name: Post inline fix suggestions
+        uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
+        with:
+          tool_name: ruff-safe-fixes-and-format
+          filter_mode: diff_context
+          fail_level: none

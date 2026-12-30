@@ -166,6 +166,10 @@ the production label function is checked against it.
 
 ## Verify
 
+Pull requests require passing test and packaging checks. See
+[CI and automated review](docs/ci.md) for the free Ruff/reviewdog reviewer,
+inline fix suggestions, package smoke tests and branch protection settings.
+
 ```sh
 uv run pytest
 uv run ruff check .
