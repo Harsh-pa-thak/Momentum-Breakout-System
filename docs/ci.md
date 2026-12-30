@@ -1,6 +1,8 @@
 # CI and automated PR review
 
 Open a focused pull request targeting `main` and link its issue with `Closes #N`.
+Follow the [contribution guide](../CONTRIBUTING.md) for branch names, scope and
+review steps; GitHub supplies the repository's PR template when opening a PR.
 Every PR runs these required GitHub Actions jobs:
 
 - `check`: locked installation, Ruff lint/format checks, synthetic pytest suite,
@@ -60,4 +62,4 @@ gh api --method PUT \
 
 Changing the JSON in a PR does not itself change repository settings. An admin
 must apply it and read back the live protection settings. Workflow updates take
-effect on `main` only after their PR is merged; this setup PR is not auto-merged.
+effect on `main` only after their PR is merged.
