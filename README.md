@@ -186,3 +186,9 @@ Dashboard tests additionally check future masking, reveal resets, saved views,
 missing artifacts, and detection of altered features, labels, probabilities and
 portfolio ledgers. Portfolio tests reconcile a trade by hand and check daily
 valuation, cash/capacity limits, deterministic ranking, missing bars and timing.
+
+## Contributing
+
+Follow the [contribution guide](CONTRIBUTING.md) to start an issue-linked branch,
+validate a focused change and open a PR using the repository template. See
+[CI and automated review](docs/ci.md) for required checks and fix suggestions.
