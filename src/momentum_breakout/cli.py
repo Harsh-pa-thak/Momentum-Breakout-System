@@ -35,6 +35,22 @@ def validate_config(config: ConfigPath = Path("configs/base.yaml")) -> None:
     typer.echo(_load(config).model_dump_json(indent=2))
 
 
+@app.command("validate-protocol")
+def validate_protocol(
+    protocol: Annotated[Path, typer.Option(help="Path to the frozen research protocol.")] = Path(
+        "configs/research_protocol.yaml"
+    ),
+) -> None:
+    """Validate the M4/M5 contract without reading data, fitting or scoring."""
+    from momentum_breakout.evaluation.protocol import load_protocol
+
+    try:
+        settings = load_protocol(protocol)
+    except (OSError, ValueError) as error:
+        raise typer.BadParameter(str(error), param_hint="--protocol") from error
+    typer.echo(settings.model_dump_json(indent=2))
+
+
 @app.command("worked-example")
 def worked_example(config: ConfigPath = Path("configs/base.yaml")) -> None:
     """Print the offline breakout, entry/exit schedule, and return calculation."""

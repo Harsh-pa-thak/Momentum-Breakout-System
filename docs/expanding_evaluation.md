@@ -47,7 +47,10 @@ StandardScaler and L2 logistic regression with C=1, max_iter=2000 and the source
 experiment's seed. There is no hyperparameter search, calibration fitting or
 trade-selection threshold. The 2023 prototype had already been inspected; this
 is development evidence, not a newly untouched test. The complete final research
-contract and broader experiment budget still need to be frozen before M4 search.
+contract and broader experiment budget were still draft at that run. The
+[version 1.0.0 contract](research_contract.md) now freezes the next M4/M5 protocol,
+including distinct base-fit/calibration years. This command continues to run the
+original fixed-C plan; it does not implement that bounded search.
 
 The proposed 2024–2025 holdout remains reserved. Its bars are removed before
 detector, feature, label, support and EDA calculations. No holdout targets,

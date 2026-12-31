@@ -35,6 +35,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 uv run momentum-breakout validate-config
+uv run momentum-breakout validate-protocol
 uv run momentum-breakout worked-example
 uv build --no-sources
 bash .github/scripts/smoke-packages.sh

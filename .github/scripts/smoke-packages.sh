@@ -33,12 +33,15 @@ PY
       --config "$repo_root/configs/base.yaml" > config.json
     "$environment/bin/momentum-breakout" worked-example \
       --config "$repo_root/configs/base.yaml" > example.json
+    "$environment/bin/momentum-breakout" validate-protocol \
+      --protocol "$repo_root/configs/research_protocol.yaml" > protocol.json
     "$environment/bin/python" -I - <<'PY'
 import json
 from pathlib import Path
 
 assert json.loads(Path("example.json").read_text())["outcome"]["label"] == 1
 assert isinstance(json.loads(Path("config.json").read_text()), dict)
+assert json.loads(Path("protocol.json").read_text())["protocol_version"] == "1.0.0"
 PY
   )
 done

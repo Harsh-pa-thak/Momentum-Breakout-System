@@ -108,9 +108,12 @@ market histories are committed as fixtures. Offline tests use synthetic prices.
 [The universe record](docs/universe_selection.md) explains the convenience sample
 and survivorship bias. SPY supplies market context and is never a stock candidate.
 The requested window is 2015–2025, with 2015 available for warm-up; the proposed
-study is 2016–2025. The development support audit and fold protocol are recorded;
-the overall configuration remains a draft pending the complete model-search,
-calibration and threshold contract.
+study is 2016–2025. The [version 1.0.0 research contract](docs/research_contract.md)
+now freezes those dates, bounded search, calibration, threshold and robustness
+rules in [a separate protocol](configs/research_protocol.yaml). Validate it with
+`uv run momentum-breakout validate-protocol`; this opens no market dataset.
+The historical base config remains unchanged for existing artifact provenance.
+Bounded-search and final-evaluation runners remain subsequent work.
 
 The yfinance adapter explicitly records its adjustment/action options. Provider
 OHLC and adjusted close are retained. Canonical OHLC multiplies by Adj Close /
@@ -174,6 +177,7 @@ inline fix suggestions, package smoke tests and branch protection settings.
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
+uv run momentum-breakout validate-protocol
 uv run momentum-breakout worked-example
 ```
 
