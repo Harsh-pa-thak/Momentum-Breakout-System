@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+import typer.rich_utils
 import yaml
+from click import unstyle
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
@@ -178,8 +180,14 @@ def test_protocol_cli_never_reads_market_data_or_fits(monkeypatch):
     assert json.loads(result.output)["protocol_version"] == "1.0.0"
 
 
-def test_protocol_cli_explains_a_missing_file_without_traceback():
-    result = CliRunner().invoke(app, ["validate-protocol", "--protocol", "/missing/protocol.yaml"])
+@pytest.mark.parametrize("force_terminal", [False, True])
+def test_protocol_cli_explains_a_missing_file_without_traceback(monkeypatch, force_terminal):
+    monkeypatch.setattr(typer.rich_utils, "FORCE_TERMINAL", force_terminal)
+    monkeypatch.setattr(typer.rich_utils, "COLOR_SYSTEM", "standard" if force_terminal else None)
+    result = CliRunner().invoke(
+        app, ["validate-protocol", "--protocol", "/missing/protocol.yaml"], color=True
+    )
+    output = unstyle(result.output)
     assert result.exit_code == 2
-    assert "--protocol" in result.output
-    assert "Traceback" not in result.output
+    assert "--protocol" in output
+    assert "Traceback" not in output
