@@ -8,8 +8,10 @@ No new market download or source-model overwrite was needed.
 The protocol in [configs/evaluation.yaml](../configs/evaluation.yaml) was recorded
 before this multi-fold run. The earlier 2023 prototype had already been inspected;
 these are development results. No 2024–2025 labels, predictions or evaluation
-metrics were produced. The final research contract and M4 model-search and
-threshold rules remain unfinished.
+metrics were produced. At that run the final research contract and M4 search and
+threshold rules were unfinished. The subsequently
+[frozen version 1.0.0 contract](../docs/research_contract.md) records the next
+experiments; it does not change these historical results.
 
 ## Support audit
 
@@ -90,8 +92,9 @@ performance guarantee. First-load verification rebuilds the audit; later
 interactions reuse the checked artifacts, with source/output changes invalidating
 the cache.
 
-Next freeze the bounded logistic/XGBoost experiment and calibration/threshold
-protocol before running M4 searches. Use the same temporal boundaries and retain
+The bounded logistic/XGBoost experiment and calibration/threshold protocol is now
+frozen for subsequent M4 implementation. Keep the annual evaluation boundaries,
+apply the contract's distinct chronological calibration years, and retain
 unfavorable results. ML portfolio filtering, exposure-matched baselines, cost
 sensitivities, uncertainty summaries and the one-time final holdout remain later
 work. See [the implementation guide](../docs/expanding_evaluation.md).

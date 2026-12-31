@@ -6,7 +6,7 @@ workflow. A working dashboard does not complete the research experiment.
 
 | Milestone | Status | Implemented evidence | Work still required |
 |---|---|---|---|
-| M0 Foundations and contract | Partial | Python package, locked environment, validated settings, documented 50-stock universe, feature dictionary, worked example, recorded development fold/support protocol | Freeze complete model-search/calibration/threshold contract before M4 experiments |
+| M0 Foundations and contract | Implemented | Python package, locked environment, documented universe/features, worked example, frozen version 1.0.0 model-search/calibration/threshold/robustness contract and offline structural validation | Consume the contract in subsequent M4/M5 runners; structural validation is not sample-support evidence |
 | M1 Data ingestion and audit | Partial | yfinance, CSV/Parquet adapter, combined CSV upload, immutable snapshots, canonical validation, corporate-action/coverage reports, full development split/class-support audit | Broader provider edge cases, SQLite run index |
 | M2 Events and baseline simulator | Implemented | Price/volume detector, exchange-session labels, shared fills, daily cash/positions, fees, capacity/sizing, recorded skips, deterministic baselines, equity curves, hand reconciliation, end-to-end report and support audit | Extend existing engine to the later ML comparison under M4/M5 |
 | M3 Features and chronological evaluation | Core implemented | All 17 features, development EDA, coverage/class-support tables, four purged expanding annual folds, training-only preprocessing, future-data tests and saved OOS results | Reuse the boundaries for later tree/calibration experiments |
@@ -35,8 +35,12 @@ The daily baseline simulator is implemented and hand-reconciled; see
 [the guide](portfolio_simulator.md) and [development result](../reports/portfolio_baseline.md).
 The [support audit and expanding evaluation](expanding_evaluation.md) now cover
 four development years; see [the saved result](../reports/expanding_evaluation.md).
-Next record a bounded logistic/XGBoost search and calibration/threshold protocol,
-then compare both model families on the same purged folds. ML portfolio filtering
-needs a development-only threshold rule, an
-exposure-matched comparator and robustness checks before a final evaluation.
+The [frozen contract](research_contract.md) now records the bounded
+logistic/XGBoost search, chronological calibration, threshold selection,
+robustness and final evaluation gate. `validate-protocol` checks it without
+accessing market data. The original fixed-C runners retain their recorded plan;
+the bounded-search/calibration/threshold runners are the next implementation
+step. Then compare both model families on the same purged folds. Implement the
+prespecified ML portfolio threshold rule, matched-volume comparator and robustness
+checks before a final evaluation.
 Prediction metrics alone do not answer the portfolio research question.

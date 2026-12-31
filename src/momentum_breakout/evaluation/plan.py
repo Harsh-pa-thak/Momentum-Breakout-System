@@ -1,4 +1,4 @@
-"""A recorded protocol, separate from the still-draft final research contract."""
+"""The original fixed-C development plan, retained alongside the frozen M4/M5 protocol."""
 
 from datetime import date
 from pathlib import Path
