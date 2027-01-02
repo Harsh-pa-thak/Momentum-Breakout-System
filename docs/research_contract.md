@@ -15,7 +15,9 @@ excess/duplicate search settings, overlapping dates, changed holdout dates and
 incomplete feature-family coverage are rejected. This is structural validation;
 it does not establish sample support, statistical power or implementation of the
 planned experiments. Later runners must consume this contract and save its exact
-contents with their artifacts. The existing `prototype` and `evaluate` commands
+contents with their artifacts. The [bounded-search runner](bounded_model_search.md)
+now implements development model/calibration selection, stopping before threshold
+portfolios and robustness. The existing `prototype` and `evaluate` commands
 retain their original fixed-C behavior and are not bounded-search commands.
 
 ## Evidence already inspected
@@ -224,5 +226,7 @@ results complete the experiment equally well.
 
 Changes before final evaluation require a new committed protocol version,
 rationale and explicit record of evidence already inspected; never silently edit
-a completed run's contract. Final-gate enforcement, model search, calibration,
-threshold simulation and robustness runners are subsequent implementation work.
+a completed run's contract. Final-gate enforcement, threshold simulation and
+robustness runners are subsequent implementation work. The bounded development
+model-search/calibration runner has been added separately; its guide records
+dependency readiness and the current stop boundary.
