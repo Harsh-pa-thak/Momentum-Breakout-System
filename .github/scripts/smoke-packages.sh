@@ -25,9 +25,12 @@ import sys
 from pathlib import Path
 
 import momentum_breakout
+from momentum_breakout.evaluation.search import SearchResult
+from momentum_breakout.evaluation.search_artifacts import build_search
 
 assert Path(momentum_breakout.__file__).is_relative_to(Path(sys.prefix))
 print("Installed momentum-breakout", importlib.metadata.version("momentum-breakout"))
+assert SearchResult is not None and callable(build_search)
 PY
     "$environment/bin/momentum-breakout" validate-config \
       --config "$repo_root/configs/base.yaml" > config.json

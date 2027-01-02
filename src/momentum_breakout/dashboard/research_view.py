@@ -51,6 +51,17 @@ def render_research(run: SavedRun):
             key="research-source",
         )
         return
+    mode = st.radio(
+        "Research experiment",
+        ["Fixed logistic evaluation", "Bounded model search"],
+        key="research-mode",
+        horizontal=True,
+    )
+    if mode == "Bounded model search":
+        from momentum_breakout.dashboard.search_view import render_search
+
+        render_search(run)
+        return
     paths = available_evaluations(run)
     if not paths:
         st.info("No saved support audit or expanding-window evaluation for this experiment yet.")

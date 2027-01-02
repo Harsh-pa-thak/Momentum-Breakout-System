@@ -13,8 +13,14 @@ ledgers, fees, deterministic selection, daily equity curves and recorded skips.
 Development research also includes a support audit and purged annual
 expanding-window evaluation of the fixed logistic model and constant comparator.
 
-**Still to build:** ML-filtered and exposure-matched portfolios, broader model experiments,
-XGBoost, calibration and threshold selection, final-holdout evaluation, and
+The [bounded model-search runner](docs/bounded_model_search.md) now adds the
+logistic/XGBoost search and chronological calibration, with saved trials,
+model selection and dashboard inspection. CPU XGBoost is locked at 3.1.3;
+the [development search report](reports/bounded_model_search.md) records the
+two-family results and remaining portfolio-dependent threshold work.
+
+**Still to build:** ML-filtered and exposure-matched portfolios, threshold
+selection, robustness experiments, final-holdout evaluation, and
 portfolio-level replay accounting. The current predictions are an exploratory prototype,
 not the completed research system. See [the implementation status](docs/project_status.md).
 
@@ -70,6 +76,8 @@ uv run momentum-breakout prototype        # Save 2023 development predictions
 uv run momentum-breakout backtest         # Simulate latest saved experiment's score window
 uv run momentum-breakout evaluate --audit-only # Audit original development data without fitting
 uv run momentum-breakout evaluate         # Fit/evaluate the recorded expanding folds
+uv run momentum-breakout search-models --audit-only # Audit frozen fit/calibration/evaluation partitions
+uv run momentum-breakout search-models    # Bounded model/calibration search; needs CPU XGBoost
 ```
 
 Fetch prints its audit and dataset paths. The following commands default to the
@@ -113,7 +121,8 @@ now freezes those dates, bounded search, calibration, threshold and robustness
 rules in [a separate protocol](configs/research_protocol.yaml). Validate it with
 `uv run momentum-breakout validate-protocol`; this opens no market dataset.
 The historical base config remains unchanged for existing artifact provenance.
-Bounded-search and final-evaluation runners remain subsequent work.
+The bounded-search runner stops before portfolio-dependent threshold selection;
+the final-evaluation runner remains subsequent work.
 
 The yfinance adapter explicitly records its adjustment/action options. Provider
 OHLC and adjusted close are retained. Canonical OHLC multiplies by Adj Close /

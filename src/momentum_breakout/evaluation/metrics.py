@@ -58,7 +58,9 @@ def aggregate_metrics(predictions: pd.DataFrame) -> dict:
     }
 
 
-def diagnostic_tables(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def diagnostic_tables(
+    predictions: pd.DataFrame, *, model_name="logistic"
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     curves, calibration = [], []
     groups = [(str(fold), frame) for fold, frame in predictions.groupby("fold", sort=True)]
     if not predictions.empty:
@@ -66,7 +68,7 @@ def diagnostic_tables(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
     for fold, frame in groups:
         complete = frame.loc[frame["evaluation_eligible"]]
         labels = complete["label"].astype(int)
-        for name, column in (("logistic", "probability"), ("constant", "constant_probability")):
+        for name, column in ((model_name, "probability"), ("constant", "constant_probability")):
             if labels.nunique() == 2:
                 precision, recall, thresholds = precision_recall_curve(labels, complete[column])
                 curves.extend(

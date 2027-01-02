@@ -313,3 +313,47 @@ def evaluate(
     if report["blockers"] or report["status"] == "partial_evaluation":
         typer.echo("Inspect the support tables/trials before further experiments.")
         raise typer.Exit(code=1)
+
+
+@app.command("search-models")
+def search_models(
+    run: Annotated[Path | None, typer.Option(help="Original saved research experiment.")] = None,
+    protocol: Annotated[Path, typer.Option(help="Frozen bounded-search contract.")] = Path(
+        "configs/research_protocol.yaml"
+    ),
+    audit_only: Annotated[
+        bool, typer.Option(help="Save preflight support without fitting.")
+    ] = False,
+) -> None:
+    """Search logistic/XGBoost and calibration; stop before portfolio threshold selection."""
+    from momentum_breakout.dashboard.artifacts import available_runs, load_saved_run
+    from momentum_breakout.evaluation.protocol import load_protocol
+    from momentum_breakout.evaluation.search_artifacts import build_search
+
+    root = Path.cwd()
+    try:
+        contract = load_protocol(protocol)
+        if run is None:
+            candidates = [
+                path
+                for path in available_runs(root)
+                if json.loads((path / "report.json").read_text()).get("kind") != "own_data_scoring"
+            ]
+            if not candidates:
+                raise ValueError("No original research experiment. Run prototype first.")
+            run = candidates[0]
+        path, report = build_search(
+            load_saved_run(root, run),
+            contract,
+            protocol_text=protocol.read_text(),
+            audit_only=audit_only,
+            progress=typer.echo,
+        )
+    except (OSError, ValueError, KeyError, AssertionError) as error:
+        raise typer.BadParameter(str(error) or "Search reconciliation failed.") from error
+    typer.echo(f"Verified model search: {path}")
+    typer.echo(f"Status: {report['status']}")
+    typer.echo(json.dumps(report["selection"], indent=2))
+    typer.echo("Stopped before threshold/ML portfolio comparisons and robustness; holdout unused.")
+    if report["status"] not in ("audit_only", "models_selected"):
+        raise typer.Exit(code=1)
